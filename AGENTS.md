@@ -5,7 +5,7 @@ Documento de referencia destinado a agentes de IA que deban entender, usar o man
 Antes de modificar un endpoint, se debe revisar su implementación en `lib/mobysuite/gc2/` y su spec correspondiente. El código es la fuente de verdad cuando este documento, el README y los tests difieran.
 
 - **Nombre:** `mobysuite`
-- **Versión actual:** `0.3.20` ([version.rb](lib/mobysuite/version.rb))
+- **Versión actual:** `0.3.28` ([version.rb](lib/mobysuite/version.rb))
 - **Lenguaje:** Ruby (`.ruby-version` fija la versión del proyecto)
 - **Dependencias runtime:** `httparty`, `dotenv`
 - **Propósito:** cliente HTTP para la API GC2 de Mobysuite (`https://<domain>-api.mobysuite.com/v1/api/...`).
@@ -31,7 +31,8 @@ Mobysuite (módulo raíz)
     ├── Client       — clientes (búsqueda por RUT)
     ├── Firm         — confirmación de firma digital
     ├── Deed         — escrituras (fecha de entrega)
-    └── Sso          — login de usuarios e introspección de tokens
+    ├── Sso          — login de usuarios e introspección de tokens
+    └── MetadataTimeline — crear, listar y cambiar visibilidad del timeline
 ```
 
 ### Archivos principales
@@ -118,7 +119,7 @@ Advertencias importantes:
 
 - Las solicitudes usan `verify: false`; actualmente no se valida el certificado TLS.
 - `GET` envía el tercer argumento como `body`, aunque varios métodos también construyen parámetros en la URL.
-- Sólo existen ramas de transporte para `GET`, `POST` y `PUT`.
+- Existen ramas de transporte para `GET`, `POST`, `PUT` y `PATCH`.
 - Un `401` llama nuevamente a `auth(1)`, pero la solicitud original no se reenvía automáticamente.
 - `auth` rescata excepciones y normalmente las convierte en `{ token: nil, response: false, msg: error }`.
 
@@ -179,6 +180,20 @@ Crea un prospecto/lead.
 **Claves principales:** `rut`, `fName`, `lName`, `bussines_name_type`, `email`, `phone`, `rango_renta`, `information_medium`, `observation`, `source` (default `"CENTRALIZADOR"`), `cip`, utm_*, `isSync` (default `false`), `dni` (default `false`).
 **Identificación de proyecto:** `project_name` **o** `project_id` (excluyente).
 **Opcionales:** `tipo_comprador`, `metadata`, `metadata_timeline`, `board_column`, `user_id`.
+
+También admite `comuna`, `phone_alt`, `birthday`, `email_owner`, `contact_type`,
+`tracker`, `board`, `substate`, `capacidad_ahorro_mensual`, `rating`,
+`renta_real_codeudor`, `renta_real` y `accept_terms_and_conditions`. Este último
+se envía como `acceptTermsAndContions` (nombre del body de Postman).
+Los nuevos opcionales se omiten cuando son `nil`, conservando `false` y `0`.
+
+#### `search(data = {})`
+`GET integrations/prospects/search?page=&size=[&sort=]`
+
+Acepta `page` y `size` (por defecto `0`) y `sort` opcional, por ejemplo
+`fechaCreacion,desc`. La query se codifica con `URI.encode_www_form`, sin body GET.
+El endpoint de eventos sin cliente queda pendiente porque la URL del request de
+Postman difiere de la ruta indicada en su descripción.
 
 ```ruby
 prospect.create(
@@ -475,6 +490,34 @@ Recibe `asset_id` **o** `contract_id`, más `type`.
 
 **Clave:** `rut` (obligatoria). Opcionales `page`, `size`.
 
+#### `list_all(data = {})`
+`GET integrations/customers/list-customers-pageable?page=<page>`
+
+Acepta `page`, por defecto `0`. No reemplaza el comportamiento de `list`.
+
+#### `search(data = {})`
+`GET integrations/customers/?rut=&phoneNumber=&email=`
+
+Requiere al menos una clave no `nil`: `rut`, `phone_number` o `email`.
+La query se codifica con `URI.encode_www_form` y no se envía body GET.
+
+#### `edit(data)`
+`PUT integrations/customers`
+
+Requiere `id`. Acepta las claves originales del API o equivalentes snake_case
+definidos en `Client::EDIT_FIELDS`, también dentro de `evento_contacto`.
+Incluye datos personales, contacto, dirección, empleo, ingresos, cónyuge,
+proyecto, PEP/ROS y tres representantes legales. No modifica el hash de entrada.
+Omite valores `nil` recursivamente, conservando `false` y `0`.
+
+#### `anonymize(data)`
+`PATCH integrations/customers/anonymize-data`
+
+Requiere `rut` y `motivo` no `nil`. Envía sólo esas claves. Modifica los datos
+personales del cliente identificado. Las validaciones locales anteriores lanzan
+`ArgumentError`. Los specs `client_payload_spec.rb` y `prospect_payload_spec.rb`
+son offline y no ejecutan mutaciones reales.
+
 ---
 
 ### 4.13 `Mobysuite::GC2::Firm` — [firm.rb](lib/mobysuite/gc2/firm.rb)
@@ -562,6 +605,25 @@ if login[:response]
   claims = validation.claims if validation.active?
 end
 ```
+
+---
+
+### 4.16 `Mobysuite::GC2::MetadataTimeline` — [metadata_timeline.rb](lib/mobysuite/gc2/metadata_timeline.rb)
+
+- `create(data)`: `POST integrations/metadata-timeline`. Requiere exactamente uno de
+  `event_id` (→ `eventId`) o `rut_customer` (→ `rutCustomer`), y `metadata_timeline`
+  (→ `metadataTimeline`, string JSON; Hash/Array se serializan automáticamente).
+  Opcionales: `project_id`, `title`, `subtitle`, `source`, `hide`, `metadata_timeline_date`.
+  Los dos últimos se envían como `hide` y `metadataTimelineDate`.
+- `list(data = {})`: `GET integrations/metadata-timeline`. Requiere al menos uno de
+  `event_id` o `customer_rut` (→ `customerRut`). Opcional: `sort` (`asc`/`desc`).
+  La query se codifica mediante `URI.encode_www_form`, sin body GET.
+- `change_visibility(data)`: `PATCH integrations/metadata-timeline/<id>`.
+  Requiere `id` y `hidden` booleano. Opcional: `user_name` (→ `userName`).
+
+Los requisitos anteriores se validan con `ArgumentError`. Los specs de esta clase
+usan transporte simulado y no crean entradas reales. El contrato proviene de la
+colección Postman aportada; el comportamiento del backend no se ha validado en vivo.
 
 ---
 

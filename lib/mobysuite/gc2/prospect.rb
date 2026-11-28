@@ -1,3 +1,5 @@
+require 'uri'
+
 module Mobysuite
   module GC2
     class Prospect < AuthorizationGc2
@@ -32,6 +34,12 @@ module Mobysuite
       end
             
 
+      def search(data = {})
+        params = { page: data[:page] || 0, size: data[:size] || 0, sort: data[:sort] }
+          .reject { |_, value| value.nil? }
+        set_sender("GET", "integrations/prospects/search?#{URI.encode_www_form(params)}")
+      end
+
       def create data
         payload = {
             "dni": (data[:dni].nil? ? false : data[:dni]),
@@ -58,6 +66,23 @@ module Mobysuite
         payload[:metadataTimeline] = data[:metadata_timeline] unless data[:metadata_timeline].nil?
         payload[:boardColumn] = data[:board_column] unless data[:board_column].nil?
         payload[:userId] = data[:user_id] unless data[:user_id].nil?
+        {
+          comuna: :comuna,
+          phone_alt: :phoneAlt,
+          birthday: :birthday,
+          email_owner: :emailOwner,
+          contact_type: :contactType,
+          tracker: :tracker,
+          board: :board,
+          substate: :substate,
+          capacidad_ahorro_mensual: :capacidadAhorroMensual,
+          rating: :rating,
+          renta_real_codeudor: :rentaRealCodeudor,
+          renta_real: :rentaReal,
+          accept_terms_and_conditions: :acceptTermsAndContions
+        }.each do |input_key, api_key|
+          payload[api_key] = data[input_key] unless data[input_key].nil?
+        end
         if data[:project_name].nil?
           payload[:project_id]  = data[:project_id]
         else
@@ -65,6 +90,7 @@ module Mobysuite
         end
         set_sender("POST", "integrations/customers", payload)
       end
+
     end
   end
 end

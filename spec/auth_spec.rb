@@ -21,4 +21,25 @@ RSpec.describe AuthorizationGc2 do
       )
     end
   end
+
+  describe 'PATCH transport' do
+    [200, 400, 404].each do |status|
+      it "sends JSON with authentication and normalizes HTTP #{status}" do
+        authorization.token = 'test-token'
+        body = { 'hidden' => false }
+        response = double(code: status, parsed_response: body)
+        expect(HTTParty).to receive(:patch).with(
+          'https://try-api.mobysuite.com/v1/api/integrations/metadata-timeline/99',
+          body: { hidden: false }.to_json,
+          headers: { Authorization: 'Bearer test-token', 'Content-Type': 'application/json' },
+          verify: false
+        ).and_return(response)
+
+        result = authorization.set_sender('PATCH', 'integrations/metadata-timeline/99', hidden: false)
+        expect(result[:response]).to eq(status == 200)
+        expect(result[:body]).to eq(body)
+        expect(result[:response_code]).to eq(status) unless status == 200
+      end
+    end
+  end
 end

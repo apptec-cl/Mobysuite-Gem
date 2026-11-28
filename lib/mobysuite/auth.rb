@@ -93,6 +93,9 @@ class AuthorizationGc2
       when "PUT"
         response = HTTParty.put("https://#{self.domain}-api.mobysuite.com/#{NAMESPACE}/#{path}", body: body.to_json, headers: self.set_headers  , verify: false)
         define_response(response)
+      when "PATCH"
+        response = HTTParty.patch("https://#{self.domain}-api.mobysuite.com/#{NAMESPACE}/#{path}", body: body.to_json, headers: self.set_headers, verify: false)
+        define_response(response)
       end
   end
 end
