@@ -40,6 +40,17 @@ module Mobysuite
         set_sender("GET", "integrations/prospects/search?#{URI.encode_www_form(params)}")
       end
 
+      def move_column(data)
+        if data[:phone].nil? || data[:board_column].nil?
+          raise ArgumentError, 'phone and board_column are required'
+        end
+
+        payload = { phone: data[:phone], boardColumn: data[:board_column] }
+        payload[:subStatus] = data[:sub_status] unless data[:sub_status].nil?
+        payload[:rating] = data[:rating] unless data[:rating].nil?
+        set_sender("POST", "integrations/prospect/entry-edition", payload)
+      end
+
       def create data
         payload = {
             "dni": (data[:dni].nil? ? false : data[:dni]),

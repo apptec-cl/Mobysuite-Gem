@@ -77,6 +77,22 @@ Ambos campos son obligatorios. Esta llamada modifica los datos del cliente.
 El request “Event without Customer” tiene una discrepancia entre su URL y su
 descripción en Postman; su ruta específica queda pendiente de confirmar.
 
+Para mover un lead de columna identificándolo por teléfono:
+
+```ruby
+prospect.move_column(
+  phone: '+56972154899',
+  board_column: 'No gestionado',
+  sub_status: 'subestado2',
+  rating: 'MUY_ALTA'
+)
+```
+
+`phone` y `board_column` son obligatorios para este método. `sub_status` y
+`rating` se omiten si son `nil`. Envía `boardColumn` y `subStatus` al endpoint
+`integrations/prospect/entry-edition` (con `prospect` en singular).
+Utiliza `POST`, confirmado por el usuario. No se ha probado contra el backend.
+
 ### Metadata Timeline
 
 Permite crear y consultar entradas del timeline de clientes, además de cambiar

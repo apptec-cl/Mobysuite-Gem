@@ -3,6 +3,32 @@ require 'mobysuite'
 RSpec.describe Mobysuite::GC2::Prospect, 'offline requests' do
   subject(:prospect) { described_class.allocate }
 
+  it 'moves a lead by phone with the exact column, substatus and rating API keys' do
+    data = {
+      phone: '+56972154899', board_column: 'No gestionado',
+      sub_status: 'subestado2', rating: 'MUY_ALTA'
+    }.freeze
+    response = { response: true, body: { 'success' => true } }
+    expect(prospect).to receive(:set_sender).with('POST', 'integrations/prospect/entry-edition', {
+      phone: '+56972154899', boardColumn: 'No gestionado',
+      subStatus: 'subestado2', rating: 'MUY_ALTA'
+    }).and_return(response)
+    expect(prospect.move_column(data)).to eq(response)
+  end
+
+  it 'omits optional substatus and rating when moving a lead' do
+    expect(prospect).to receive(:set_sender).with('POST', 'integrations/prospect/entry-edition', {
+      phone: '+56972154899', boardColumn: 'No gestionado'
+    })
+    prospect.move_column(phone: '+56972154899', board_column: 'No gestionado', sub_status: nil, rating: nil)
+  end
+
+  it 'requires a phone and destination column before sending a move' do
+    expect(prospect).not_to receive(:set_sender)
+    expect { prospect.move_column(phone: '+56972154899') }.to raise_error(ArgumentError)
+    expect { prospect.move_column(board_column: 'No gestionado') }.to raise_error(ArgumentError)
+  end
+
   it 'searches with pagination and encoded ordering' do
     expect(prospect).to receive(:set_sender).with('GET', 'integrations/prospects/search?page=0&size=1&sort=fechaCreacion%2Cdesc')
     prospect.search(page: 0, size: 1, sort: 'fechaCreacion,desc')

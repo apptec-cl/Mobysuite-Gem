@@ -5,7 +5,7 @@ Documento de referencia destinado a agentes de IA que deban entender, usar o man
 Antes de modificar un endpoint, se debe revisar su implementación en `lib/mobysuite/gc2/` y su spec correspondiente. El código es la fuente de verdad cuando este documento, el README y los tests difieran.
 
 - **Nombre:** `mobysuite`
-- **Versión actual:** `0.3.28` ([version.rb](lib/mobysuite/version.rb))
+- **Versión actual:** `0.3.29` ([version.rb](lib/mobysuite/version.rb))
 - **Lenguaje:** Ruby (`.ruby-version` fija la versión del proyecto)
 - **Dependencias runtime:** `httparty`, `dotenv`
 - **Propósito:** cliente HTTP para la API GC2 de Mobysuite (`https://<domain>-api.mobysuite.com/v1/api/...`).
@@ -212,6 +212,16 @@ prospect.create(
 Crea un badge (notificación de canal — WhatsApp, etc).
 
 **Claves:** `module`, `value`, `message`, `chatbot`, `phone_id`. Opcionales: `project_id`, `chatb_id`, `asset_id`.
+
+#### `move_column(data)`
+`POST integrations/prospect/entry-edition`
+
+Mueve un lead identificado por `phone` a `board_column` (→ `boardColumn`).
+Ambas claves se requieren localmente; si falta alguna, lanza `ArgumentError`.
+Opcionales: `sub_status` (→ `subStatus`) y `rating`, omitidos si son `nil`.
+No confundir `subStatus` de este endpoint con `substate` de creación.
+El verbo `POST` fue confirmado por el usuario. El comportamiento real del backend
+no se ha validado en vivo.
 
 #### `chatbot(data)`
 `POST integrations/chatbot`
