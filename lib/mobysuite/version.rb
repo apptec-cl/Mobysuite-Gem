@@ -1,3 +1,3 @@
 module Mobysuite
-  VERSION = "0.3.29"
+  VERSION = "0.4.0"
 end

@@ -5,10 +5,21 @@ Documento de referencia destinado a agentes de IA que deban entender, usar o man
 Antes de modificar un endpoint, se debe revisar su implementación en `lib/mobysuite/gc2/` y su spec correspondiente. El código es la fuente de verdad cuando este documento, el README y los tests difieran.
 
 - **Nombre:** `mobysuite`
-- **Versión actual:** `0.3.29` ([version.rb](lib/mobysuite/version.rb))
+- **Versión actual:** `0.4.0` ([version.rb](lib/mobysuite/version.rb))
 - **Lenguaje:** Ruby (`.ruby-version` fija la versión del proyecto)
 - **Dependencias runtime:** `httparty`, `dotenv`
-- **Propósito:** cliente HTTP para la API GC2 de Mobysuite (`https://<domain>-api.mobysuite.com/v1/api/...`).
+- **Propósito:** cliente HTTP para las API v1 y v2 de Mobysuite GC2.
+
+## API v2
+
+La [referencia de v2](docs/v2.md) describe el cliente `Mobysuite::GC2.v2(domain)`
+y los recursos de `lib/mobysuite/gc2/v2/`. Comparten un transporte por cliente
+con verificación TLS y autenticación diferida. Los métodos de lectura envían
+los filtros en la URL. En cambios parciales, un `nil` explícito envía `null`.
+Las pruebas en `spec/v2/` simulan HTTP y no modifican datos reales.
+Al agregar un recurso, cargarlo desde `lib/mobysuite/gc2/v2.rb` y registrarlo en
+`V2::Client::RESOURCES`. Las secciones de arquitectura y endpoints que siguen
+describen la implementación de v1.
 
 ---
 
@@ -735,4 +746,4 @@ gem build mobysuite.gemspec    # genera mobysuite-<version>.gem
 
 Bump de versión en [lib/mobysuite/version.rb](lib/mobysuite/version.rb).
 
-Antes de publicar, revisar también `mobysuite.gemspec`: actualmente incluye `.env` dentro de `spec.files`, lo que supone un riesgo de distribuir credenciales y debería corregirse antes de generar o publicar la gema.
+Antes de publicar, verificar que el paquete sólo incluya los archivos previstos de `lib/` y `exe/` y que no incluya `.env`.
