@@ -16,6 +16,7 @@ require "mobysuite/gc2/client"
 require "mobysuite/gc2/firm"
 require "mobysuite/gc2/deed"
 require "mobysuite/gc2/sso"
+require "mobysuite/gc2/v2"
 
 module Mobysuite
   module GC2

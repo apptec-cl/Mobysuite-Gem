@@ -1,8 +1,6 @@
 # Mobysuite
 
-Welcome to your new gem! In this directory, you'll find the files you need to be able to package up your Ruby library into a gem. Put your Ruby code in the file `lib/mobysuite`. To experiment with that code, run `bin/console` for an interactive prompt.
-
-TODO: Delete this and the text above, and describe your gem
+Cliente Ruby para las API de integraciones v1 y v2 de Mobysuite GC.
 
 ## Installation
 
@@ -21,6 +19,33 @@ Or install it yourself as:
     $ gem install mobysuite
 
 ## Usage
+
+### API v2
+
+Desde la versión 0.4.0 se puede usar un cliente por dominio. Las clases de v1
+siguen disponibles y se pueden usar en la misma aplicación.
+
+```ruby
+require 'mobysuite'
+
+gc = Mobysuite::GC2.v2('try')
+result = gc.projects.list(page: 0, size: 20)
+if result[:response]
+  result[:body].each { |project| puts project['name'] }
+  puts result[:page][:total_elements]
+end
+
+gc.assets.each(project_id: 5, is_primary: true, asset_type: 'DEPARTAMENTO') do |asset|
+  puts asset['id']
+end
+```
+
+El cliente usa `MOBYSUITE_GC2_CLIENT_ID` y `MOBYSUITE_GC2_CLIENT_SECRET`.
+Obtiene el token al hacer la primera solicitud y lo comparte entre recursos.
+Consulta la [guía y referencia de las 105 operaciones de v2](docs/v2.md)
+para usar un token externo, filtrar resultados y realizar escrituras con idempotencia.
+
+## API v1
 
 ### Clientes y prospectos
 
